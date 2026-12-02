@@ -1,0 +1,4 @@
+ultralytics>=8.1
+flask>=2.3
+opencv-python
+numpy

@@ -1,0 +1,9 @@
+flask>=3.0
+gunicorn>=22.0
+opencv-python-headless>=4.8
+numpy>=1.24
+requests>=2.31
+PyJWT>=2.8
+qrcode[pil]>=7.4
+# AI insect model (YOLOv8, trained on the Yellow Sticky Traps dataset):
+ultralytics>=8.1      # AI insect model (cloud/models/trap.pt)

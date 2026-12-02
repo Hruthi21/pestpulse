@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+frontend/dist/
+venv/
+.venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+
+# Sensitive credentials & local storage
+.env
+cloud/.env
+cloud/data/telephony_config.json
+cloud/data/smtp_config.json
+cloud/data/*.db*
+cloud/data/images/manual_upload_*
+cloud/data/emails/*.html
+
+# YOLO datasets, weights & training runs
+cloud/data/yolo_dataset/
+cloud/data/yolo_runs/
+cloud/models/*.pt
+*.pt
+cloud/yolov8n.pt
+
+# Logs & temp
+*.log
+.DS_Store
+Thumbs.db
+
+# Keep the trained insect model in the repo
+!cloud/models/trap.pt

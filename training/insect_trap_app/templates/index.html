@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sticky Trap Insect Detector</title>
+<style>
+  :root { --y:#f2c200; --ink:#1d1d1b; --mut:#6b6b66; --bg:#fbfaf6; --line:#e4e1d6; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--y); padding:18px 24px; }
+  header h1 { margin:0; font-size:20px; }
+  header p { margin:4px 0 0; font-size:14px; }
+  main { max-width:1100px; margin:0 auto; padding:24px; }
+  form { background:#fff; border:1px solid var(--line); border-radius:10px; padding:18px; display:grid; gap:14px; }
+  .row { display:flex; flex-wrap:wrap; gap:18px; align-items:end; }
+  label { font-size:13px; color:var(--mut); display:grid; gap:4px; }
+  input[type=number], input[type=text] { padding:8px; border:1px solid var(--line); border-radius:6px; width:130px; font-size:14px; }
+  button, .btn { background:var(--ink); color:#fff; border:0; border-radius:6px; padding:10px 18px; font-size:14px; cursor:pointer; text-decoration:none; display:inline-block; }
+  .hint { font-size:12px; color:var(--mut); margin:0; }
+  .totals { display:flex; flex-wrap:wrap; gap:12px; margin:22px 0 10px; align-items:center; }
+  .chip { background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 14px; }
+  .chip b { font-size:22px; display:block; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px; margin:14px 0; }
+  .card img { width:100%; border-radius:6px; }
+  .card h3 { margin:0 0 6px; font-size:15px; }
+  .muted { color:var(--mut); font-size:13px; }
+  #busy { display:none; color:var(--mut); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Yellow Sticky Trap Insect Detector</h1>
+  <p>YOLOv8n trained to find Whitefly, Macrolophus and Nesidiocoris on yellow sticky traps</p>
+</header>
+<main>
+  <form action="/detect" method="post" enctype="multipart/form-data" onsubmit="document.getElementById('busy').style.display='inline'">
+    <label>Trap photos (one or many)
+      <input type="file" name="images" accept="image/*" multiple required>
+    </label>
+    <div class="row">
+      <label>Confidence threshold
+        <input type="number" name="conf" step="0.05" min="0.05" max="0.95" value="{{ conf or 0.4 }}">
+      </label>
+      <label>Scale (blank = auto)
+        <input type="text" name="scale" placeholder="auto" value="{{ scale or '' }}">
+      </label>
+      <button type="submit">Detect insects</button>
+      <span id="busy">Working… large photos take a few seconds each</span>
+    </div>
+    <p class="hint">Scale: auto resizes the photo to ~2000 px wide, which suits a whole trap filling the frame. If insects are missed because they look tiny, try a larger value (e.g. auto gives 0.4 for a 5000 px photo, try 0.6). If you photographed a small area up close, try a smaller value.</p>
+  </form>
+
+  {% if results is defined %}
+  <div class="totals">
+    {% for n, c in totals.items() %}<div class="chip"><span class="muted">{{ n }}</span><b>{{ c }}</b></div>{% endfor %}
+    <a class="btn" href="/download/{{ run_id }}">Download crops + CSV (zip)</a>
+  </div>
+  <p class="muted">Also saved on disk in <code>results/{{ run_id }}/</code></p>
+  {% for r in results %}
+  <div class="card">
+    <h3>{{ r.name }} — {{ r.total }} insects</h3>
+    <p class="muted">{% for n, c in r.counts.items() %}{{ n }}: {{ c }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+    <img src="data:image/jpeg;base64,{{ r.img }}" alt="detections for {{ r.name }}">
+  </div>
+  {% endfor %}
+  {% endif %}
+</main>
+</body>
+</html>
